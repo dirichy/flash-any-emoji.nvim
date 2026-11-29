@@ -1,6 +1,6 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
 vim.opt.runtimepath:append(root)
-local source = require("flash-any.sources.emoji")()
+local source = require("flash-any.sources.emoji").build()
 return vim.tbl_extend("force", source, {
 	file = "lua/flash-any/tables/emoji.tsv",
 	text_name = "emoji",

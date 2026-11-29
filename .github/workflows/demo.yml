@@ -11,9 +11,9 @@ concurrency:
 jobs:
   record:
     # Pin the workflow and core to the same published, locally verified revision.
-    uses: dirichy/flash-any.nvim/.github/workflows/table-demo.yml@d0a3743e9965613afc972c3b9dda1e82d189818a
+    uses: dirichy/flash-any.nvim/.github/workflows/table-demo.yml@main
     with:
-      flash-any-ref: d0a3743e9965613afc972c3b9dda1e82d189818a
+      flash-any-ref: main
       table-ref: ${{ github.sha }}
       config: demo.lua
 

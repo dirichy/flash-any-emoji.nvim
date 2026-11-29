@@ -25,9 +25,9 @@ local samples = {
 	["unicode-emoji"] = { "🫩", "bags" },
 }
 for name, sample in pairs(samples) do
-	local factory, version = require("flash-any.factory").load(name)
-	assert(type(version) == "string" and version ~= "0")
-	assert(factory().codetable == name)
+	local source_module = require("flash-any.factory").load(name)
+	assert(type(source_module.version) == "string" and source_module.version ~= "0")
+	assert(source_module.build({}).codetable == name)
 	local book = native.load(nil, { name })
 	accepts(book, sample[1], sample[2])
 	assert(#matches(book, sample[1], "unrelated_keyword") == 0)
@@ -74,11 +74,11 @@ accepts(full, "😀", "happy")
 -- A cached binary must load without constructing its dictionary again.
 local source = require("flash-any.source")
 local original = source.resolve
-source.resolve = function()
+rawset(source, "resolve", function()
 	error("cached load must not resolve sources")
-end
+end)
 local ok, cached = pcall(native.load, nil, { "emoji" })
-source.resolve = original
+rawset(source, "resolve", original)
 assert(ok, cached)
 accepts(cached, "👩🏽‍💻", "technologist")
 print("emoji sources: native compilation, aliases, variants, matcher overrides and cache passed")

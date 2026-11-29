@@ -3,9 +3,10 @@
 The contract follows flash-any.nvim's current main API:
 [source reference](https://github.com/dirichy/flash-any.nvim/blob/main/docs/sources.md)
 and [tutorial](https://github.com/dirichy/flash-any.nvim/blob/main/docs/writing-sources.md).
-Validated against published core commit `d0a3743e9965613afc972c3b9dda1e82d189818a`.
+Use core main with the source table interface (introduced in `8b03433`).
 
-Modules return `factory, version`. Factories declare `codetable` and the built-in
+Modules return `{ version = ..., build = function(opts) ... end }`. Build functions
+declare `codetable` and the built-in
 `prefix` matcher. Complete TSVs contain text, a real Tab and **one code per row**.
 There is no Lua subset, scope, prefix metadata, custom matcher or runtime loader.
 
