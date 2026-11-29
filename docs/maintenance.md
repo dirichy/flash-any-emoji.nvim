@@ -3,7 +3,7 @@
 The contract follows flash-any.nvim's current main API:
 [source reference](https://github.com/dirichy/flash-any.nvim/blob/main/docs/sources.md)
 and [tutorial](https://github.com/dirichy/flash-any.nvim/blob/main/docs/writing-sources.md).
-Validated against local core commit `e23188176ff2b22c62229dcdf4cf6744d25f974d`.
+Validated against published core commit `d0a3743e9965613afc972c3b9dda1e82d189818a`.
 
 Modules return `factory, version`. Factories declare `codetable` and the built-in
 `prefix` matcher. Complete TSVs contain text, a real Tab and **one code per row**.
@@ -66,3 +66,41 @@ Press `s`, enter `technologist` and choose a label. Use `grinningsmiley` for two
 adjacent emoji. Hash keycaps remain in the standard tables. Use an updated core
 whose plain TSV reader preserves lines starting with `#`; ordinary TSV tables do
 not support comments. Generator tests verify their data presence.
+
+## Record and publish the demo
+
+`demo.lua` reuses the real `emoji` factory's prefix matcher and complete table.
+The two scenes select a label among several 😀, then match `😀😃 with flash`
+while mixing keyword codes and literal ASCII.
+Queries, labels and expected positions are derived by the core recorder.
+
+From a checkout of the pinned core above:
+
+```sh
+nvim --clean -l demos/prepare-table.lua /path/to/flash-any-emoji.nvim/demo.lua
+FLASH_NVIM_PATH=/path/to/flash.nvim TOKYONIGHT_PATH=/path/to/tokyonight.nvim \
+  sh demos/record.sh table /path/to/flash-any-emoji.nvim/demo.lua
+```
+
+Inspect `demos/output/table-verification.json` for `verified: true`, both actual
+cursor positions, intermediate candidate counts and the unchanged fixture. Check
+the MP4/GIF frames for readable labels and correct emoji shaping. The recorder
+also checks media codecs and dimensions and produces `README.local.md`.
+
+The workflow in `.github/workflows/demo.yml` pins the reusable workflow and core
+to the same published SHA. It follows this repository's existing `master` default
+branch, runs on pushes/manual dispatch, and publishes only successful recordings
+to the separate `demos` prerelease. Its stable attachments are `table.gif`,
+`table.mp4`, `table.png`, `table-verification.json` and `table-media.json`.
+Generated media stays outside Git. Both language READMEs must display the release
+GIF and link to the MP4 and verification report after first publication.
+
+The core's setup action supplies Nerd Fonts v3.4.0, Ubuntu 24.04 Noto CJK and Noto
+Color Emoji. Local publication checks use those font files in an isolated
+Fontconfig chain, including Ubuntu's Noto Color Emoji 2.042-1. The core checks all
+non-ASCII text with `fc-query` before recording. ZWJ matching is covered by native
+integration tests; this terminal recording uses simpler emoji because the recorder
+did not shape `👩‍💻` correctly in local playback.
+
+The plugin code is under [MIT](../LICENSE); dataset terms remain separate in
+[THIRD_PARTY.md](../THIRD_PARTY.md).

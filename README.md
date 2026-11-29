@@ -7,6 +7,8 @@ Search by aliases, English names and keywords, including skin tones, flags and
 ZWJ sequences such as `👩🏽‍💻`. The combined `emoji` source covers 5,225 emoji
 forms from four datasets. Existing `gemoji` configurations continue to work.
 
+[Demo recording workflow](https://github.com/dirichy/flash-any-emoji.nvim/actions/workflows/demo.yml)
+
 ## Installation
 
 Requires Neovim 0.11+, a C compiler, the current flash-any.nvim `main` API and
