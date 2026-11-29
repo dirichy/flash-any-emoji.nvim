@@ -6,7 +6,9 @@
 支持用英文别名、名称和关键词跳转，覆盖肤色、国旗及 `👩🏽‍💻` 等 ZWJ 组合。
 默认 `emoji` 合并四类数据，共 5,225 种 emoji 形式；原有 `gemoji` 配置继续可用。
 
-[Demo 录制工作流](https://github.com/dirichy/flash-any-emoji.nvim/actions/workflows/demo.yml)
+![搜索并跳转到 emoji](https://github.com/dirichy/flash-any-emoji.nvim/releases/download/demos/table.gif)
+
+[高清 MP4](https://github.com/dirichy/flash-any-emoji.nvim/releases/download/demos/table.mp4) · [验证报告](https://github.com/dirichy/flash-any-emoji.nvim/releases/download/demos/table-verification.json)
 
 ## 安装
 
