@@ -1,0 +1,27 @@
+{
+  "gemoji": {
+    "url": "https://raw.githubusercontent.com/github/gemoji/master/db/emoji.json",
+    "filename": "gemoji.json",
+    "sha256": "b174ae2aeb321b52f64adb9ff412f966a7f338839d780784dd15dcad702c2dd6"
+  },
+  "cldr": {
+    "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-annotations-full/annotations/en/annotations.json",
+    "filename": "cldr.json",
+    "sha256": "6b6b6e0e5f211bc31cf3fa39f385d80dea6cd19ee19bbc6db9071fce3ae5d360"
+  },
+  "cldr-derived": {
+    "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-annotations-derived-full/annotationsDerived/en/annotations.json",
+    "filename": "cldr-derived.json",
+    "sha256": "7aad034f689cb6553f8d7366bfee8c4ea2818c7776907bc5118aab575223dea3"
+  },
+  "emoji-data": {
+    "url": "https://raw.githubusercontent.com/iamcal/emoji-data/master/emoji.json",
+    "filename": "emoji-data.json",
+    "sha256": "8736d721991e48c41c57acc46b65e5d32258a45e4bcdebcc6012f420f81e775d"
+  },
+  "unicode": {
+    "url": "https://www.unicode.org/Public/17.0.0/emoji/emoji-test.txt",
+    "filename": "unicode.txt",
+    "sha256": "1d8a944f88d7952f7ef7c5167fef3c67995bcae24543949710231b03a201acda"
+  }
+}

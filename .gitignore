@@ -1,0 +1,6 @@
+.dev/
+.cache/
+__pycache__/
+*.pyc
+nvim.log
+demos/output/

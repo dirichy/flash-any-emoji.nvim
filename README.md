@@ -1,28 +1,28 @@
-# flash-any-gemoji.nvim
+# flash-any-emoji.nvim
 
 [简体中文](README.zh-CN.md)
 
-An emoji source for [flash-any.nvim](https://github.com/dirichy/flash-any.nvim).
-Jump to emoji using English aliases and keywords, including emoji made of multiple
-Unicode codepoints, such as `👩‍💻` and `🇨🇳`.
-
-This repository also serves as an example of writing a third-party code-table source.
+Emoji sources for [flash-any.nvim](https://github.com/dirichy/flash-any.nvim).
+Search by aliases, English names and keywords, including skin tones, flags and
+ZWJ sequences such as `👩🏽‍💻`. The combined `emoji` source covers 5,225 emoji
+forms from four datasets. Existing `gemoji` configurations continue to work.
 
 ## Installation
 
-Requires Neovim 0.11+, flash-any.nvim, and flash.nvim. With lazy.nvim, add this
-extension to flash-any.nvim's dependencies and enable the `gemoji` source:
+Requires Neovim 0.11+, a C compiler, the current flash-any.nvim `main` API and
+flash.nvim. With lazy.nvim:
 
 ```lua
 {
   "dirichy/flash-any.nvim",
+  branch = "main",
+  version = false,
+  build = "lua/flash-any/compiler.lua",
   dependencies = {
     "folke/flash.nvim",
-    "dirichy/flash-any-gemoji.nvim",
+    "dirichy/flash-any-emoji.nvim",
   },
-  opts = {
-    sources = { "gemoji" },
-  },
+  opts = { sources = { "emoji" } },
   keys = {
     {
       "s",
@@ -34,118 +34,70 @@ extension to flash-any.nvim's dependencies and enable the `gemoji` source:
 }
 ```
 
-If flash-any.nvim is already configured, add the dependency and append `"gemoji"`
-to your existing `sources` list. For example, `sources = { "pinyin", "gemoji", "unicode" }`
-combines Chinese codes, emoji keywords, and Unicode name fallback. The extension
-must be loaded before flash-any.nvim resolves its sources; no registration call is needed.
+Load this package before core setup. No registration, downloads or source build
+hook is needed. The optional core build hook compiles its C engine; setup also
+compiles automatically when needed.
+
+## Sources
+
+| Source | Data | Emoji forms |
+| --- | --- | ---: |
+| `emoji` | Union of all sources below, deduplicated | 5,225 |
+| `gemoji` | GitHub aliases, tags and English descriptions | 2,234 |
+| `cldr` | Unicode CLDR English names and keywords, including derived annotations | 5,225 |
+| `emoji-data` | iamcal/emoji-data short names and English names | 5,221 |
+| `unicode-emoji` | Unicode Emoji 17.0 official English names | 5,225 |
+
+Choose `emoji` for all encodings, or select individual datasets:
+
+```lua
+sources = { "gemoji", "cldr" }
+```
+
+Combine with other installed packages, e.g. `sources = { "pinyin", "emoji", "unicode" }`.
+`pinyin` and `unicode` require their own packages.
+
+All emoji sources default to `matcher = "prefix"`. Override with the core's
+`full_code`, `initial` or `letter` rules:
+
+```lua
+sources = { { name = "emoji", matcher = "full_code" } }
+```
+
+`full_code` can preview unfinished input, but only a complete code can advance to
+the next text. Options such as `fallback` and `append_space_below` retain their
+core meanings. There are no package-specific runtime options.
 
 ## Usage
 
-Press `s`, type an emoji keyword, and select a jump label. No surrounding colons
-are needed.
+Press `s`, type a keyword without surrounding colons, then choose a label.
 
-| Text | Example input |
+| Text | Example input with `emoji` |
 | --- | --- |
 | 😀 | `grinning`, `happy`, `smile` |
 | 👩‍💻 | `coder`, `technologist`, `woman` |
-| ❤️ | `heart`, `love` |
+| 👩🏽‍💻 | `technologist`, `woman`, `medium` |
+| ❤️ / ❤ | `heart`, `love` |
 | 🇨🇳 | `china`, `cn`, `flag` |
+| 👍🏽 | `thumbsup`, `medium` |
+| 🫪 | `distorted` |
 
-The source defaults to `matcher = "prefix"`, so prefixes such as `grin` and `cod`
-also match. For complete-code matching, configure:
+Names, aliases and tags are split into individual lowercase keywords. Full
+descriptions and compound aliases are not stored: `woman_technologist` contributes
+`woman` and `technologist`. Function words such as `a`, `and`, `the` and `of` are
+omitted unless that description consists entirely of function words (e.g. `a`
+for 🅰️). Number words also add digit codes, e.g. `one` → `1`, `two` → `2`,
+`twelve` → `12`. Short symbol codes such as `+1` and `-1` are retained without
+adding a bare `1` code. Numeric skin identifiers are excluded; meaningful hand
+keywords such as `five`/`5` remain.
+Prefixes such as `grin` and `tech` work by default. Supplied qualification variants
+share codes; skin variants include keywords from their own names. Matching keeps
+ZWJ sequences whole. Concatenating keywords can match adjacent emoji, for example
+`grinningsmiley` matches 😀😃.
 
-```lua
-sources = { { name = "gemoji", matcher = "full_code" } }
-```
+Tables include `#️⃣` and `#⃣`. Update flash-any.nvim to a version whose plain TSV
+reader treats `#` as data so their named codes work. Ordinary TSV tables do not
+support comments.
 
-## Writing a third-party source
-
-The plugin needs two Lua files, under the `lua/flash-any/` namespace:
-
-```text
-flash-any-gemoji.nvim/
-└── lua/flash-any/
-    ├── sources/gemoji.lua
-    └── tables/gemoji.lua
-```
-
-### Source factory
-
-`lua/flash-any/sources/gemoji.lua` returns a function:
-
-```lua
-return function()
-  return {
-    codetable = "gemoji",
-    matcher = "prefix",
-  }
-end
-```
-
-The name in `sources = { "gemoji" }` resolves this factory. `codetable` names the
-data module under `flash-any.tables`; flash-any.nvim loads it and owns its caches.
-A factory can accept `opts` for extension-specific configuration. Its `matcher`
-may be `full_code`, `initial`, `prefix`, or a custom matcher function.
-
-### Code table
-
-The factory can accept `opts` to read extension-specific configuration options.
-
-The `matcher` field supports `full_code`, `initial`, and `prefix`, or a custom matching function.
-
-### Code Table
-
-The Lua module returns a table containing `codes` and optionally `scope`.
-
-Below is a minimal, self-contained example of `lua/flash-any/tables/gemoji.lua`:
-
-```lua
-return {
-  codes = {
-    ["😀"] = { "grinning", "happy", "smile" },
-    ["👩‍💻"] = { "coder", "technologist", "woman" },
-  },
-  scope = { "😀", "👩‍💻" }, -- Optional, for fast preliminary filtering.
-}
-```
-
-- `codes` maps text entries to non-empty ASCII codes. Each entry can have multiple codes.
-- `scope` specifies the minimum and maximum strings in the TSV file, allowing fast preliminary filtering.
-
-Providers only need to prepare the code table; no custom matcher is required.
-
-Currently, code table entries are limited to a single grapheme cluster. Entries containing multiple grapheme clusters are not yet supported.
-
-An optional `tables/gemoji.tsv` file can store the complete dataset, while the Lua module contains only a commonly used subset.
-
-The TSV must include all entries defined in the Lua code table and be sorted in UTF-8 byte order. Each line has the following format:
-
-`text<Tab>code1,code2`
-
-The `scope` must cover the complete dataset.
-
-### Generating the Code Table
-
-Prepare a TSV with actual tabs between the emoji and its comma-separated codes:
-
-```text
-😀	grinning,happy,smile
-👩‍💻	coder,technologist,woman
-```
-
-With flash-any.nvim loaded, run this from the extension's root directory:
-
-```vim
-:FlashAnyBuildTable emoji.tsv lua/flash-any/tables/gemoji.lua
-```
-
-The builder merges duplicate codes and generates the prefix set and maximum text
-length. Omit the TSV output path for Lua-only output, as above. To also generate
-a sorted complete TSV:
-
-```vim
-:FlashAnyBuildTable emoji.tsv lua/flash-any/tables/gemoji.lua lua/flash-any/tables/gemoji.tsv
-```
-
-See the [source author guide](https://github.com/dirichy/flash-any.nvim/blob/master/docs/sources.md)
-for custom matchers, character scopes, and the complete source contract.
+See [maintenance instructions](docs/maintenance.md) for generation and tests, and
+[THIRD_PARTY.md](THIRD_PARTY.md) for data licenses and locked inputs.
